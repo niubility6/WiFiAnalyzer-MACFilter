@@ -76,7 +76,9 @@ class FilterScreenTest {
     @Test
     fun filterScreen() {
         // Act
-        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent {
+            FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter)
+        }
         // Assert
         listOf("SSID (case sensitive)", MAC, WI_FI_BAND, "2.4 GHz", BAND_5_GHZ, "6 GHz", SIGNAL_STRENGTH, "Security")
             .forEach { composeTestRule.onNodeWithText(it).assertExists() }
@@ -182,7 +184,9 @@ class FilterScreenTest {
     @Test
     fun wiFiBandClickTogglesSelection() {
         // Arrange
-        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent {
+            FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter)
+        }
         // Act
         composeTestRule.onNodeWithText(BAND_5_GHZ).performClick()
         // Assert

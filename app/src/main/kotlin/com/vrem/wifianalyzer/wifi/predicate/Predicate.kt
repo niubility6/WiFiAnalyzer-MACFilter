@@ -40,7 +40,9 @@ fun Strength.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSignal.stre
 
 fun SSID.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.ssid.contains(this) }
 
-fun String.bssidPredicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.bssid.contains(this, ignoreCase = true) }
+fun String.bssidPredicate(): Predicate = { wiFiDetail ->
+    wiFiDetail.wiFiIdentifier.bssid.contains(this, ignoreCase = true)
+}
 
 fun Security.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSecurity.securities.contains(this) }
 
