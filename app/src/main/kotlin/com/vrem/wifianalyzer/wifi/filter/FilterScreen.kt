@@ -60,10 +60,12 @@ import com.vrem.wifianalyzer.wifi.model.Strength
 import kotlinx.coroutines.CoroutineScope
 
 private const val SSID_MAX_LENGTH = 25
+private const val MAC_MAX_LENGTH = 17
 
 @Composable
 fun FilterScreen(
     ssidAdapter: SSIDAdapter,
+    macAdapter: MACAdapter,
     wiFiBandAdapter: WiFiBandAdapter?,
     strengthAdapter: StrengthAdapter,
     securityAdapter: SecurityAdapter,
@@ -71,6 +73,7 @@ fun FilterScreen(
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Separator()
         SSIDFilter(ssidAdapter)
+        MACFilter(macAdapter)
         if (wiFiBandAdapter != null) {
             EnumFilter(R.string.filter_wifi_band_title, wiFiBandAdapter) { wiFiBand, color ->
                 FilterText(wiFiBand.textResource, color)
@@ -117,6 +120,35 @@ private fun ssidChanges(
 ): suspend CoroutineScope.() -> Unit =
     {
         snapshotFlow { ssids.text }.collect { ssidAdapter.text(it) }
+    }
+
+@Composable
+private fun MACFilter(macAdapter: MACAdapter) {
+    val macs = rememberTextFieldState(macAdapter.text())
+    LaunchedEffect(macs, block = macChanges(macs, macAdapter))
+    Column(Modifier.padding(top = Spacing.large)) {
+        Text(stringResource(R.string.filter_mac_title))
+        TextField(
+            macs,
+            Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.filter_mac_hint)) },
+            inputTransformation = InputTransformation.maxLengthTrim(MAC_MAX_LENGTH),
+            lineLimits = TextFieldLineLimits.SingleLine,
+            colors =
+                TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                ),
+        )
+    }
+}
+
+private fun macChanges(
+    macs: TextFieldState,
+    macAdapter: MACAdapter,
+): suspend CoroutineScope.() -> Unit =
+    {
+        snapshotFlow { macs.text }.collect { macAdapter.text(it) }
     }
 
 @Composable
@@ -172,6 +204,7 @@ fun FilterScreenPreview() {
         Box(Modifier.padding(Spacing.large)) {
             FilterScreen(
                 SSIDAdapter(setOf("HOME", "OFFICE")),
+                MACAdapter(setOf("AA:BB:CC:DD:EE:FF")),
                 WiFiBandAdapter(setOf(WiFiBand.GHZ2, WiFiBand.GHZ5)),
                 StrengthAdapter(setOf(Strength.THREE, Strength.FOUR)),
                 SecurityAdapter(setOf(Security.WPA2, Security.WPA3)),

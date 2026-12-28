@@ -40,6 +40,8 @@ fun Strength.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSignal.stre
 
 fun SSID.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.ssid.contains(this) }
 
+fun String.bssidPredicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.bssid.contains(this, ignoreCase = true) }
+
 fun Security.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSecurity.securities.contains(this) }
 
 private fun Set<SSID>.ssidPredicate(): Predicate =
@@ -47,6 +49,13 @@ private fun Set<SSID>.ssidPredicate(): Predicate =
         truePredicate
     } else {
         this.map { it.predicate() }.anyPredicate()
+    }
+
+private fun Set<String>.macPredicate(): Predicate =
+    if (this.isEmpty()) {
+        truePredicate
+    } else {
+        this.map { it.bssidPredicate() }.anyPredicate()
     }
 
 fun <T : Enum<T>> makePredicate(
@@ -66,6 +75,7 @@ private fun predicates(
 ): List<Predicate> =
     listOf(
         settings.findSSIDs().ssidPredicate(),
+        settings.findMACs().macPredicate(),
         makePredicate(WiFiBand.entries, wiFiBands) { wiFiBand -> wiFiBand.predicate() },
         makePredicate(Strength.entries, settings.findStrengths()) { strength -> strength.predicate() },
         makePredicate(Security.entries, settings.findSecurities()) { security -> security.predicate() },

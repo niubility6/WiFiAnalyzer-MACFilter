@@ -38,6 +38,7 @@ import org.mockito.kotlin.whenever
 
 class PredicateTest {
     private val ssid = "SSID"
+    private val bssid = "bssid"
     private val wpa2 = "WPA2"
 
     private val settings: Settings = mock()
@@ -98,6 +99,58 @@ class PredicateTest {
     }
 
     @Test
+    fun makeAccessPointsPredicateWithMACToTrue() {
+        // Arrange
+        withSettings()
+        doReturn(setOf(bssid)).whenever(settings).findMACs()
+        val fixture: Predicate = makeAccessPointsPredicate(settings)
+        val wiFiDetail = withWiFiDetail(ssid, wpa2)
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isTrue
+        verify(settings).findMACs()
+        verifySettings()
+    }
+
+    @Test
+    fun makeAccessPointsPredicateWithMACToFalse() {
+        // Arrange
+        withSettings()
+        doReturn(setOf("other-mac")).whenever(settings).findMACs()
+        val fixture: Predicate = makeAccessPointsPredicate(settings)
+        val wiFiDetail = withWiFiDetail(ssid, wpa2)
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isFalse
+        verify(settings).findMACs()
+        verifySettings()
+    }
+
+    @Test
+    fun bssidPredicateIsCaseInsensitive() {
+        // Arrange
+        val fixture: Predicate = "BSSID".bssidPredicate()
+        val wiFiDetail = withWiFiDetail(ssid, wpa2)
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isTrue
+    }
+
+    @Test
+    fun bssidPredicateIsFalseWithDifferentBSSID() {
+        // Arrange
+        val fixture: Predicate = "00:11:22:33:44:55".bssidPredicate()
+        val wiFiDetail = withWiFiDetail(ssid, wpa2)
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isFalse
+    }
+
+    @Test
     fun makeAccessPointsPredicateIsAllPredicate() {
         // Arrange
         val wiFiDetail = WiFiDetail.EMPTY
@@ -127,6 +180,7 @@ class PredicateTest {
         // Arrange
         doReturn(WiFiBand.GHZ5).whenever(settings).wiFiBand()
         doReturn(setOf(ssid, ssid)).whenever(settings).findSSIDs()
+        doReturn(setOf(bssid)).whenever(settings).findMACs()
         doReturn(setOf(Strength.TWO, Strength.FOUR)).whenever(settings).findStrengths()
         doReturn(setOf(Security.WEP, Security.WPA2)).whenever(settings).findSecurities()
         // Act
@@ -135,12 +189,14 @@ class PredicateTest {
         assertThat(fixture).isNotNull()
         verify(settings).wiFiBand()
         verify(settings).findSSIDs()
+        verify(settings).findMACs()
         verify(settings).findStrengths()
         verify(settings).findSecurities()
     }
 
     private fun withFullSettings() {
         doReturn(setOf<String>()).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(WiFiBand.entries.toSet()).whenever(settings).findWiFiBands()
         doReturn(Strength.entries.toSet()).whenever(settings).findStrengths()
         doReturn(Security.entries.toSet()).whenever(settings).findSecurities()
@@ -148,6 +204,7 @@ class PredicateTest {
 
     private fun withSettings() {
         doReturn(setOf(ssid, ssid)).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(setOf(WiFiBand.GHZ2)).whenever(settings).findWiFiBands()
         doReturn(setOf(Strength.TWO, Strength.FOUR)).whenever(settings).findStrengths()
         doReturn(setOf(Security.WEP, Security.WPA2)).whenever(settings).findSecurities()
@@ -155,6 +212,7 @@ class PredicateTest {
 
     private fun verifySettings() {
         verify(settings).findSSIDs()
+        verify(settings).findMACs()
         verify(settings).findWiFiBands()
         verify(settings).findStrengths()
         verify(settings).findSecurities()

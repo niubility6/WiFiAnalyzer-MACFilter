@@ -269,6 +269,7 @@ class AccessPointsViewModelTest {
         verify(settings, times(count)).sortBy()
         verify(settings, times(count)).groupBy()
         verify(settings, times(count)).findSSIDs()
+        verify(settings, times(count)).findMACs()
         verify(settings, times(count)).findWiFiBands()
         verify(settings, times(count)).findStrengths()
         verify(settings, times(count)).findSecurities()

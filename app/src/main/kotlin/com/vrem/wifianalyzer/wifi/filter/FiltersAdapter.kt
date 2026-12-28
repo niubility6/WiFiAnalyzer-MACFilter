@@ -26,12 +26,14 @@ class FiltersAdapter(
     private val accessPointsSelected: () -> Boolean,
 ) {
     private var ssidAdapter = SSIDAdapter(settings.findSSIDs())
+    private var macAdapter = MACAdapter(settings.findMACs())
     private var wiFiBandAdapter = WiFiBandAdapter(settings.findWiFiBands())
     private var strengthAdapter = StrengthAdapter(settings.findStrengths())
     private var securityAdapter = SecurityAdapter(settings.findSecurities())
 
     fun reload() {
         ssidAdapter = SSIDAdapter(settings.findSSIDs())
+        macAdapter = MACAdapter(settings.findMACs())
         wiFiBandAdapter = WiFiBandAdapter(settings.findWiFiBands())
         strengthAdapter = StrengthAdapter(settings.findStrengths())
         securityAdapter = SecurityAdapter(settings.findSecurities())
@@ -47,6 +49,8 @@ class FiltersAdapter(
 
     fun ssidAdapter(): SSIDAdapter = ssidAdapter
 
+    fun macAdapter(): MACAdapter = macAdapter
+
     fun wiFiBandAdapter(): WiFiBandAdapter? = if (accessPointsSelected()) wiFiBandAdapter else null
 
     fun strengthAdapter(): StrengthAdapter = strengthAdapter
@@ -57,9 +61,9 @@ class FiltersAdapter(
 
     fun filterAdapters(accessPoints: Boolean): List<BasicFilterAdapter<*>> =
         if (accessPoints) {
-            listOf(ssidAdapter, strengthAdapter, securityAdapter, wiFiBandAdapter)
+            listOf(ssidAdapter, macAdapter, strengthAdapter, securityAdapter, wiFiBandAdapter)
         } else {
-            listOf(ssidAdapter, strengthAdapter, securityAdapter)
+            listOf(ssidAdapter, macAdapter, strengthAdapter, securityAdapter)
         }
 
     private fun savedAdapters() = FiltersAdapter(settings, accessPointsSelected).filterAdapters(accessPointsSelected())

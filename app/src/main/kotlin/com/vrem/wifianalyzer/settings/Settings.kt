@@ -162,6 +162,10 @@ class Settings(
 
     fun saveSSIDs(values: Set<String>): Unit = repository.saveStringSet(R.string.filter_ssid_key, values)
 
+    fun findMACs(): Set<String> = repository.stringSet(R.string.filter_mac_key, setOf())
+
+    fun saveMACs(values: Set<String>): Unit = repository.saveStringSet(R.string.filter_mac_key, values)
+
     fun findWiFiBands(): Set<WiFiBand> = settingsFindSet(WiFiBand.entries, R.string.filter_wifi_band_key, WiFiBand.GHZ2)
 
     fun saveWiFiBands(values: Set<WiFiBand>): Unit = settingsSaveSet(R.string.filter_wifi_band_key, values)

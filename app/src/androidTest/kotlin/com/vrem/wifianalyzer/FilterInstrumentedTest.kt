@@ -26,6 +26,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -64,7 +65,7 @@ class FilterInstrumentedTest(
 
     private fun verifySsidFilter() {
         composeTestRule.onNodeWithContentDescription(FILTER).performClick()
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("test")
+        composeTestRule.onAllNodes(hasSetTextAction())[0].performTextInput("test")
         closeSoftKeyboard()
         pauseShort()
         composeTestRule.onNodeWithText(CLOSE).performClick()
@@ -77,7 +78,7 @@ class FilterInstrumentedTest(
         composeTestRule.onNodeWithContentDescription(PAUSE).performClick()
         composeTestRule.onNodeWithContentDescription(PLAY).assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription(FILTER).performClick()
-        composeTestRule.onNode(hasSetTextAction()).performTextInput(UNMATCHED_SSID)
+        composeTestRule.onAllNodes(hasSetTextAction())[0].performTextInput(UNMATCHED_SSID)
         closeSoftKeyboard()
         composeTestRule.onNodeWithText(APPLY).performClick()
         composeTestRule.waitForIdle()

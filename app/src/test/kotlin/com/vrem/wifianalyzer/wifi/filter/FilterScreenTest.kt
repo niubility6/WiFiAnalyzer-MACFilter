@@ -30,6 +30,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -51,6 +52,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val BAND_5_GHZ = "5 GHz"
 private const val SIGNAL_STRENGTH = "Signal Strength"
 private const val WI_FI_BAND = "Wi-Fi Band"
+private const val MAC = "MAC (case insensitive)"
 private const val WPA2 = "WPA2"
 private const val WPA3 = "WPA3"
 
@@ -62,16 +64,21 @@ class FilterScreenTest {
     val composeTestRule = createComposeRule()
 
     private val ssidAdapter = SSIDAdapter(setOf("HOME", "OFFICE"))
+    private val macAdapter = MACAdapter(setOf("AA:BB:CC:DD:EE:FF"))
     private val wiFiBandAdapter = WiFiBandAdapter(WiFiBand.entries.toSet())
     private val strengthAdapter = StrengthAdapter(Strength.entries.toSet())
     private val securityAdapter = SecurityAdapter(Security.entries.toSet())
 
+    private fun ssidField() = composeTestRule.onAllNodes(hasSetTextAction())[0]
+
+    private fun macField() = composeTestRule.onAllNodes(hasSetTextAction())[1]
+
     @Test
     fun filterScreen() {
         // Act
-        composeTestRule.setContent { FilterScreen(ssidAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
         // Assert
-        listOf("SSID (case sensitive)", WI_FI_BAND, "2.4 GHz", BAND_5_GHZ, "6 GHz", SIGNAL_STRENGTH, "Security")
+        listOf("SSID (case sensitive)", MAC, WI_FI_BAND, "2.4 GHz", BAND_5_GHZ, "6 GHz", SIGNAL_STRENGTH, "Security")
             .forEach { composeTestRule.onNodeWithText(it).assertExists() }
         listOf(
             "None",
@@ -81,7 +88,8 @@ class FilterScreenTest {
             WPA2,
             WPA3,
         ).forEach { composeTestRule.onNodeWithText(it).assertExists() }
-        composeTestRule.onNode(hasSetTextAction()).assertTextEquals("HOME OFFICE")
+        ssidField().assertTextEquals("HOME OFFICE")
+        macField().assertTextEquals("AA:BB:CC:DD:EE:FF")
         composeTestRule.onAllNodes(isToggleable()).assertCountEquals(14)
     }
 
@@ -91,7 +99,7 @@ class FilterScreenTest {
         // Arrange
         composeTestRule.setContent {
             Box(Modifier.width(180.dp)) {
-                FilterScreen(ssidAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter)
+                FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter)
             }
         }
         val textLayoutResults = mutableListOf<TextLayoutResult>()
@@ -109,7 +117,7 @@ class FilterScreenTest {
     @Test
     fun filterScreenWithoutWiFiBand() {
         // Act
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Assert
         composeTestRule.onNodeWithText(WI_FI_BAND).assertDoesNotExist()
         composeTestRule.onNodeWithText(BAND_5_GHZ).assertDoesNotExist()
@@ -119,9 +127,9 @@ class FilterScreenTest {
     @Test
     fun ssidInputUpdatesSelections() {
         // Arrange
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Act
-        composeTestRule.onNode(hasSetTextAction()).performTextReplacement(" ABS   ADF ")
+        ssidField().performTextReplacement(" ABS   ADF ")
         composeTestRule.waitForIdle()
         // Assert
         assertThat(ssidAdapter.selections).containsExactly("ABS", "ADF")
@@ -131,28 +139,50 @@ class FilterScreenTest {
     fun ssidInputStopsAtMaxLength() {
         // Arrange
         val ssidAdapter = SSIDAdapter(setOf("A".repeat(25)))
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Act
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("B")
+        ssidField().performTextInput("B")
         // Assert
-        composeTestRule.onNode(hasSetTextAction()).assertTextEquals("A".repeat(25))
+        ssidField().assertTextEquals("A".repeat(25))
     }
 
     @Test
     fun ssidInputKeepsFirstCharactersWhenTextIsTooLong() {
         // Arrange
         val ssidAdapter = SSIDAdapter(setOf())
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Act
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("abcdefghijklmnopqrstuvwxyz0123")
+        ssidField().performTextInput("abcdefghijklmnopqrstuvwxyz0123")
         // Assert
-        composeTestRule.onNode(hasSetTextAction()).assertTextEquals("abcdefghijklmnopqrstuvwxy")
+        ssidField().assertTextEquals("abcdefghijklmnopqrstuvwxy")
+    }
+
+    @Test
+    fun macInputUpdatesSelections() {
+        // Arrange
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
+        // Act
+        macField().performTextReplacement(" AB:CD   EF:01 ")
+        composeTestRule.waitForIdle()
+        // Assert
+        assertThat(macAdapter.selections).containsExactly("AB:CD", "EF:01")
+    }
+
+    @Test
+    fun macInputStopsAtMaxLength() {
+        // Arrange
+        val macAdapter = MACAdapter(setOf("A".repeat(17)))
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
+        // Act
+        macField().performTextInput("B")
+        // Assert
+        macField().assertTextEquals("A".repeat(17))
     }
 
     @Test
     fun wiFiBandClickTogglesSelection() {
         // Arrange
-        composeTestRule.setContent { FilterScreen(ssidAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter) }
         // Act
         composeTestRule.onNodeWithText(BAND_5_GHZ).performClick()
         // Assert
@@ -163,7 +193,7 @@ class FilterScreenTest {
     @Test
     fun strengthClickTogglesSelection() {
         // Arrange
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         val strengthTwo = composeTestRule.onAllNodes(isToggleable())[Strength.TWO.ordinal]
         // Act
         strengthTwo.performClick()
@@ -175,7 +205,7 @@ class FilterScreenTest {
     @Test
     fun securityClickTogglesSelection() {
         // Arrange
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Act
         composeTestRule.onNodeWithText(WPA2).performClick()
         // Assert
@@ -187,7 +217,7 @@ class FilterScreenTest {
     fun lastSelectionStaysSelected() {
         // Arrange
         val securityAdapter = SecurityAdapter(setOf(Security.WPA3))
-        composeTestRule.setContent { FilterScreen(ssidAdapter, null, strengthAdapter, securityAdapter) }
+        composeTestRule.setContent { FilterScreen(ssidAdapter, macAdapter, null, strengthAdapter, securityAdapter) }
         // Act
         composeTestRule.onNodeWithText(WPA3).performClick()
         // Assert
