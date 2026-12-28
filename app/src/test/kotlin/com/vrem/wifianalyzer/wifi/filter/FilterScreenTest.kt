@@ -75,8 +75,16 @@ class FilterScreenTest {
             FilterScreen(ssidAdapter, macAdapter, wiFiBandAdapter, strengthAdapter, securityAdapter)
         }
         // Assert
-        listOf("SSID (case sensitive)", MAC_ADDRESS, WI_FI_BAND, "2.4 GHz", BAND_5_GHZ, "6 GHz", SIGNAL_STRENGTH, "Security")
-            .forEach { composeTestRule.onNodeWithText(it).assertExists() }
+        listOf(
+            "SSID (case sensitive)",
+            MAC_ADDRESS,
+            WI_FI_BAND,
+            "2.4 GHz",
+            BAND_5_GHZ,
+            "6 GHz",
+            SIGNAL_STRENGTH,
+            "Security",
+        ).forEach { composeTestRule.onNodeWithText(it).assertExists() }
         listOf(
             "None",
             "WPS",
