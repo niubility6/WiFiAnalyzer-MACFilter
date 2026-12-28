@@ -24,8 +24,7 @@ private val NON_HEX_DIGITS = Regex("[^0-9a-fA-F]")
 /**
  * Removes the separators and the case of a MAC address.
  */
-fun String.normalizeMAC(): String =
-    uppercase(Locale.ROOT).replace(NON_HEX_DIGITS, String.EMPTY)
+fun String.normalizeMAC(): String = uppercase(Locale.ROOT).replace(NON_HEX_DIGITS, String.EMPTY)
 
 /**
  * Returns true when the receiver matches the candidate after normalization.
