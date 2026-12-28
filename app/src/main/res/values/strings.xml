@@ -86,6 +86,9 @@
     <string name="fast_roaming_r" translatable="false">"802.11r"</string>
     <string name="fast_roaming_v" translatable="false">"802.11v"</string>
     <string name="filter_apply">"Apply"</string>
+    <string name="filter_mac_hint" translatable="false">"mac AA:BB:CC:DD:EE:FF"</string>
+    <string name="filter_mac_key" translatable="false">"filter_mac"</string>
+    <string name="filter_mac_title">"MAC Address"</string>
     <string name="filter_close">"Close"</string>
     <string name="filter_reset">"Reset"</string>
     <string name="filter_security_key" translatable="false">"filter_security"</string>

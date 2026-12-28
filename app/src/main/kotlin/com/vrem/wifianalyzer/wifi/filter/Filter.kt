@@ -98,6 +98,7 @@ private fun FilterContent(filtersAdapter: FiltersAdapter) {
     ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
         FilterScreen(
             filtersAdapter.ssidAdapter(),
+            filtersAdapter.macAdapter(),
             filtersAdapter.wiFiBandAdapter(),
             filtersAdapter.strengthAdapter(),
             filtersAdapter.securityAdapter(),

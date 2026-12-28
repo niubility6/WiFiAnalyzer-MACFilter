@@ -45,6 +45,7 @@ The filter dialog lets you focus on Wi-Fi networks that matter most to you by co
 **Available filter options:**
 
 - **SSID:** Filter networks by their name (SSID). Enter all or part of a network name to show only matching networks.
+- **MAC Address:** Filter networks by their MAC address (BSSID). Enter one or more addresses separated by spaces. Matching ignores case and the `:` or `-` separators, so `aabb`, `AA:BB` and `AA-BB` all match `AA:BB:CC:DD:EE:FF`.
 - **WiFi Band:** Select which Wi-Fi bands to display (2.4 GHz, 5 GHz, 6 GHz). This option is available in the Access Points view.
 - **Signal Strength:** Show only networks within a specific signal strength range.
 - **Security Type:** Filter networks by their security protocol (e.g. WPA2, WPA3, etc).

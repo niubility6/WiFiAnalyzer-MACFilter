@@ -56,6 +56,7 @@
     <string name="current_connection">"目前连接"</string>
     <string name="export_not_available">"无可用的导出"</string>
     <string name="filter_apply">"应用"</string>
+    <string name="filter_mac_title">"MAC 地址"</string>
     <string name="filter_close">"关闭"</string>
     <string name="filter_reset">"重置"</string>
     <string name="filter_security_title">"安全性"</string>

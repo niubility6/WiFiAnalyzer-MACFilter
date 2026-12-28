@@ -127,6 +127,7 @@ class PredicateTest {
         // Arrange
         doReturn(WiFiBand.GHZ5).whenever(settings).wiFiBand()
         doReturn(setOf(ssid, ssid)).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(setOf(Strength.TWO, Strength.FOUR)).whenever(settings).findStrengths()
         doReturn(setOf(Security.WEP, Security.WPA2)).whenever(settings).findSecurities()
         // Act
@@ -135,12 +136,68 @@ class PredicateTest {
         assertThat(fixture).isNotNull()
         verify(settings).wiFiBand()
         verify(settings).findSSIDs()
+        verify(settings).findMACs()
+        verify(settings).findStrengths()
+        verify(settings).findSecurities()
+    }
+
+    @Test
+    fun makeAccessPointsPredicateWithMatchingMAC() {
+        // Arrange
+        withSettings()
+        doReturn(setOf("AA:BB")).whenever(settings).findMACs()
+        val fixture: Predicate = makeAccessPointsPredicate(settings)
+        val wiFiDetail = withWiFiDetail(ssid, wpa2, "AA:BB:CC:DD:EE:FF")
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isTrue
+        verify(settings).findSSIDs()
+        verify(settings).findMACs()
+        verify(settings).findWiFiBands()
+        verify(settings).findStrengths()
+        verify(settings).findSecurities()
+    }
+
+    @Test
+    fun makeAccessPointsPredicateWithNonMatchingMAC() {
+        // Arrange
+        withSettings()
+        doReturn(setOf("11:22")).whenever(settings).findMACs()
+        val fixture: Predicate = makeAccessPointsPredicate(settings)
+        val wiFiDetail = withWiFiDetail(ssid, wpa2, "AA:BB:CC:DD:EE:FF")
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isFalse
+        verify(settings).findSSIDs()
+        verify(settings).findMACs()
+        verify(settings).findWiFiBands()
+        verify(settings).findStrengths()
+        verify(settings).findSecurities()
+    }
+
+    @Test
+    fun makeAccessPointsPredicateWithMACIgnoringCaseAndSeparators() {
+        // Arrange
+        withSettings()
+        doReturn(setOf("aabb")).whenever(settings).findMACs()
+        val fixture: Predicate = makeAccessPointsPredicate(settings)
+        val wiFiDetail = withWiFiDetail(ssid, wpa2, "AA:BB:CC:DD:EE:FF")
+        // Act
+        val actual = fixture(wiFiDetail)
+        // Assert
+        assertThat(actual).isTrue
+        verify(settings).findSSIDs()
+        verify(settings).findMACs()
+        verify(settings).findWiFiBands()
         verify(settings).findStrengths()
         verify(settings).findSecurities()
     }
 
     private fun withFullSettings() {
         doReturn(setOf<String>()).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(WiFiBand.entries.toSet()).whenever(settings).findWiFiBands()
         doReturn(Strength.entries.toSet()).whenever(settings).findStrengths()
         doReturn(Security.entries.toSet()).whenever(settings).findSecurities()
@@ -148,6 +205,7 @@ class PredicateTest {
 
     private fun withSettings() {
         doReturn(setOf(ssid, ssid)).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(setOf(WiFiBand.GHZ2)).whenever(settings).findWiFiBands()
         doReturn(setOf(Strength.TWO, Strength.FOUR)).whenever(settings).findStrengths()
         doReturn(setOf(Security.WEP, Security.WPA2)).whenever(settings).findSecurities()
@@ -155,6 +213,7 @@ class PredicateTest {
 
     private fun verifySettings() {
         verify(settings).findSSIDs()
+        verify(settings).findMACs()
         verify(settings).findWiFiBands()
         verify(settings).findStrengths()
         verify(settings).findSecurities()
@@ -163,9 +222,10 @@ class PredicateTest {
     private fun withWiFiDetail(
         ssid: String,
         capabilities: String,
+        bssid: String = "bssid",
     ): WiFiDetail =
         WiFiDetail(
-            WiFiIdentifier(ssid, "bssid"),
+            WiFiIdentifier(ssid, bssid),
             WiFiSecurity(capabilities),
             WiFiSignal(2445, 2445, WiFiWidth.MHZ_20, -40),
         )

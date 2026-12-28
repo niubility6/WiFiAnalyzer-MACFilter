@@ -4,7 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
+ * the Free Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -17,30 +17,10 @@
  */
 package com.vrem.wifianalyzer.wifi.filter
 
-import com.vrem.util.SPACE_SEPARATOR
-import com.vrem.util.specialTrim
 import com.vrem.wifianalyzer.settings.Settings
 
 class SSIDAdapter(
     selections: Set<String>,
-) : BasicFilterAdapter<String>(selections) {
-    override var selections: Set<String>
-        get() = super.selections
-        set(values) {
-            super.selections = values.filter { it.isNotBlank() }.toSet()
-        }
-
-    fun text(): String = selections.joinToString(String.SPACE_SEPARATOR).specialTrim()
-
-    fun text(text: CharSequence) {
-        selections = "$text".specialTrim().split(String.SPACE_SEPARATOR).toSet()
-    }
-
-    override fun isActive(): Boolean = selections.isNotEmpty()
-
-    override fun reset() {
-        selections = setOf()
-    }
-
+) : StringFilterAdapter(selections) {
     override fun save(settings: Settings): Unit = settings.saveSSIDs(selections)
 }

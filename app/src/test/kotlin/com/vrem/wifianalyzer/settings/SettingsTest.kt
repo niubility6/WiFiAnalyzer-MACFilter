@@ -326,6 +326,29 @@ class SettingsTest {
     }
 
     @Test
+    fun findMACsReturnsSavedValues() {
+        // Arrange
+        val expected: Set<String> = setOf("00:0c:41", "aa:bb:cc")
+        doReturn(expected).whenever(repository).stringSet(R.string.filter_mac_key, setOf())
+        // Act
+        val actual = fixture.findMACs()
+        // Assert
+        assertThat(actual).isEqualTo(expected)
+        verify(repository).stringSet(R.string.filter_mac_key, setOf())
+    }
+
+    @Test
+    fun saveMACsPersistsValues() {
+        // Arrange
+        val values: Set<String> = setOf("00:0c:41", "aa:bb:cc")
+        doNothing().whenever(repository).saveStringSet(R.string.filter_mac_key, values)
+        // Act
+        fixture.saveMACs(values)
+        // Assert
+        verify(repository).saveStringSet(R.string.filter_mac_key, values)
+    }
+
+    @Test
     fun findWiFiBandsReturnsSavedValues() {
         // Arrange
         val expected = WiFiBand.GHZ5

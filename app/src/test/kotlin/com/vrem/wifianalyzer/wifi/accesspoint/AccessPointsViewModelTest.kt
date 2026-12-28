@@ -244,6 +244,7 @@ class AccessPointsViewModelTest {
     private fun withSettings(groupBy: GroupBy) {
         doReturn(SortBy.SSID).whenever(settings).sortBy()
         doReturn(groupBy).whenever(settings).groupBy()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(WiFiBand.entries.toSet()).whenever(settings).findWiFiBands()
         doReturn(Strength.entries.toSet()).whenever(settings).findStrengths()
         doReturn(Security.entries.toSet()).whenever(settings).findSecurities()
@@ -269,6 +270,7 @@ class AccessPointsViewModelTest {
         verify(settings, times(count)).sortBy()
         verify(settings, times(count)).groupBy()
         verify(settings, times(count)).findSSIDs()
+        verify(settings, times(count)).findMACs()
         verify(settings, times(count)).findWiFiBands()
         verify(settings, times(count)).findStrengths()
         verify(settings, times(count)).findSecurities()

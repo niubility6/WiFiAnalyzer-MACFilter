@@ -48,6 +48,7 @@ private const val APPLY = "Apply"
 private const val CLOSE = "Close"
 private const val DISMISS = "Dismiss"
 private const val RESET = "Reset"
+private const val MAC_ADDRESS = "MAC Address"
 private const val SECURITY = "Security"
 private const val SSID = "SSID (case sensitive)"
 private const val WI_FI_BAND = "Wi-Fi Band"
@@ -140,7 +141,7 @@ class FilterTest {
         // Act
         setFilterDialog(WiFiBandAdapter(WiFiBand.entries.toSet()))
         // Assert
-        listOf("Filter", SSID, WI_FI_BAND, "Signal Strength", SECURITY, APPLY, CLOSE, RESET)
+        listOf("Filter", SSID, MAC_ADDRESS, WI_FI_BAND, "Signal Strength", SECURITY, APPLY, CLOSE, RESET)
             .forEach { composeTestRule.onNodeWithText(it).assertExists() }
     }
 
@@ -190,6 +191,7 @@ class FilterTest {
     private fun setFilterDialog(wiFiBandAdapter: WiFiBandAdapter?) {
         val dialogFiltersAdapter: FiltersAdapter = mock()
         doReturn(SSIDAdapter(setOf("HOME"))).whenever(dialogFiltersAdapter).ssidAdapter()
+        doReturn(MACAdapter(setOf())).whenever(dialogFiltersAdapter).macAdapter()
         doReturn(wiFiBandAdapter).whenever(dialogFiltersAdapter).wiFiBandAdapter()
         doReturn(StrengthAdapter(Strength.entries.toSet())).whenever(dialogFiltersAdapter).strengthAdapter()
         doReturn(SecurityAdapter(Security.entries.toSet())).whenever(dialogFiltersAdapter).securityAdapter()

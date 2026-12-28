@@ -60,6 +60,7 @@ class GraphViewModelTest {
     fun setUp() {
         doReturn(wiFiDataState).whenever(scannerService).wiFiData()
         doReturn(setOf<String>()).whenever(settings).findSSIDs()
+        doReturn(setOf<String>()).whenever(settings).findMACs()
         doReturn(Strength.entries.toSet()).whenever(settings).findStrengths()
         doReturn(Security.entries.toSet()).whenever(settings).findSecurities()
         withSettings(WiFiBand.GHZ2, SortBy.SSID, -20)
@@ -156,6 +157,7 @@ class GraphViewModelTest {
     private fun verifySettings(count: Int) {
         verify(settings, times(count * 2)).wiFiBand()
         verify(settings, times(count)).findSSIDs()
+        verify(settings, times(count)).findMACs()
         verify(settings, times(count)).findStrengths()
         verify(settings, times(count)).findSecurities()
         verify(settings, times(count)).sortBy()

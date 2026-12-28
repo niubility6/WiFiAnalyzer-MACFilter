@@ -4,7 +4,7 @@
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
+ * the Free Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -44,6 +44,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,18 +60,24 @@ import com.vrem.wifianalyzer.wifi.model.Security
 import com.vrem.wifianalyzer.wifi.model.Strength
 import kotlinx.coroutines.CoroutineScope
 
+const val SSID_FILTER = "ssidFilter"
+const val MAC_FILTER = "macFilter"
+
 private const val SSID_MAX_LENGTH = 25
+private const val MAC_MAX_LENGTH = 100
 
 @Composable
 fun FilterScreen(
     ssidAdapter: SSIDAdapter,
+    macAdapter: MACAdapter,
     wiFiBandAdapter: WiFiBandAdapter?,
     strengthAdapter: StrengthAdapter,
     securityAdapter: SecurityAdapter,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Separator()
-        SSIDFilter(ssidAdapter)
+        TextFilter(R.string.filter_ssid_title, R.string.filter_ssid_hint, SSID_MAX_LENGTH, SSID_FILTER, ssidAdapter)
+        TextFilter(R.string.filter_mac_title, R.string.filter_mac_hint, MAC_MAX_LENGTH, MAC_FILTER, macAdapter)
         if (wiFiBandAdapter != null) {
             EnumFilter(R.string.filter_wifi_band_title, wiFiBandAdapter) { wiFiBand, color ->
                 FilterText(wiFiBand.textResource, color)
@@ -91,16 +98,24 @@ fun FilterScreen(
 }
 
 @Composable
-private fun SSIDFilter(ssidAdapter: SSIDAdapter) {
-    val ssids = rememberTextFieldState(ssidAdapter.text())
-    LaunchedEffect(ssids, block = ssidChanges(ssids, ssidAdapter))
+private fun TextFilter(
+    @StringRes title: Int,
+    @StringRes hint: Int,
+    maxLength: Int,
+    tag: String,
+    adapter: StringFilterAdapter,
+) {
+    val values = rememberTextFieldState(adapter.text())
+    LaunchedEffect(values, block = textChanges(values, adapter))
     Column(Modifier.padding(top = Spacing.large)) {
-        Text(stringResource(R.string.filter_ssid_title))
+        Text(stringResource(title))
         TextField(
-            ssids,
-            Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.filter_ssid_hint)) },
-            inputTransformation = InputTransformation.maxLengthTrim(SSID_MAX_LENGTH),
+            values,
+            Modifier
+                .fillMaxWidth()
+                .testTag(tag),
+            placeholder = { Text(stringResource(hint)) },
+            inputTransformation = InputTransformation.maxLengthTrim(maxLength),
             lineLimits = TextFieldLineLimits.SingleLine,
             colors =
                 TextFieldDefaults.colors(
@@ -111,12 +126,12 @@ private fun SSIDFilter(ssidAdapter: SSIDAdapter) {
     }
 }
 
-private fun ssidChanges(
-    ssids: TextFieldState,
-    ssidAdapter: SSIDAdapter,
+private fun textChanges(
+    values: TextFieldState,
+    adapter: StringFilterAdapter,
 ): suspend CoroutineScope.() -> Unit =
     {
-        snapshotFlow { ssids.text }.collect { ssidAdapter.text(it) }
+        snapshotFlow { values.text }.collect { adapter.text(it) }
     }
 
 @Composable
@@ -172,6 +187,7 @@ fun FilterScreenPreview() {
         Box(Modifier.padding(Spacing.large)) {
             FilterScreen(
                 SSIDAdapter(setOf("HOME", "OFFICE")),
+                MACAdapter(setOf("00:0C:41")),
                 WiFiBandAdapter(setOf(WiFiBand.GHZ2, WiFiBand.GHZ5)),
                 StrengthAdapter(setOf(Strength.THREE, Strength.FOUR)),
                 SecurityAdapter(setOf(Security.WPA2, Security.WPA3)),

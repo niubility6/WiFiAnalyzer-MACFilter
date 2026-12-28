@@ -35,6 +35,7 @@ import org.mockito.kotlin.whenever
 class FiltersAdapterTest {
     private var accessPointsSelected = true
     private val ssids = setOf<String>()
+    private val macs = setOf<String>()
     private val wiFiBands = WiFiBand.entries.toSet()
     private val strengths = Strength.entries.toSet()
     private val securities = Security.entries.toSet()
@@ -45,6 +46,7 @@ class FiltersAdapterTest {
     @Before
     fun setUp() {
         doReturn(ssids).whenever(settings).findSSIDs()
+        doReturn(macs).whenever(settings).findMACs()
         doReturn(wiFiBands).whenever(settings).findWiFiBands()
         doReturn(strengths).whenever(settings).findStrengths()
         doReturn(securities).whenever(settings).findSecurities()
@@ -52,6 +54,7 @@ class FiltersAdapterTest {
         fixture = FiltersAdapter(settings, ::accessPointsSelected)
 
         verify(settings).findSSIDs()
+        verify(settings).findMACs()
         verify(settings).findWiFiBands()
         verify(settings).findStrengths()
         verify(settings).findSecurities()
@@ -88,7 +91,7 @@ class FiltersAdapterTest {
         // Act
         val actual = fixture.filterAdapters(true)
         // Assert
-        assertThat(actual).hasSize(4)
+        assertThat(actual).hasSize(5)
     }
 
     @Test
@@ -96,7 +99,7 @@ class FiltersAdapterTest {
         // Act
         val actual = fixture.filterAdapters(false)
         // Assert
-        assertThat(actual).hasSize(3)
+        assertThat(actual).hasSize(4)
     }
 
     @Test
@@ -147,6 +150,7 @@ class FiltersAdapterTest {
         fixture.reset()
         // Assert
         verify(settings).saveSSIDs(ssids)
+        verify(settings).saveMACs(macs)
         verify(settings).saveWiFiBands(wiFiBands)
         verify(settings).saveStrengths(strengths)
         verify(settings).saveSecurities(securities)
@@ -166,6 +170,7 @@ class FiltersAdapterTest {
         fixture.save()
         // Assert
         verify(settings).saveSSIDs(ssids)
+        verify(settings).saveMACs(macs)
         verify(settings).saveWiFiBands(wiFiBands)
         verify(settings).saveStrengths(strengths)
         verify(settings).saveSecurities(securities)
@@ -173,6 +178,7 @@ class FiltersAdapterTest {
 
     private fun verifySavedFiltersRead() {
         verify(settings, times(2)).findSSIDs()
+        verify(settings, times(2)).findMACs()
         verify(settings, times(2)).findWiFiBands()
         verify(settings, times(2)).findStrengths()
         verify(settings, times(2)).findSecurities()

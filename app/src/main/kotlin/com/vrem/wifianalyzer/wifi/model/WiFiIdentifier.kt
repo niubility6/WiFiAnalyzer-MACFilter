@@ -23,6 +23,7 @@ private const val SSID_HIDDEN = "*hidden*"
 
 typealias SSID = String
 typealias BSSID = String
+typealias MAC = String
 
 data class WiFiIdentifier(
     val ssidRaw: SSID = String.EMPTY,

@@ -22,16 +22,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.closeSoftKeyboard
+import com.vrem.wifianalyzer.wifi.filter.SSID_FILTER
 
 private const val CLOSE = "Close"
 
@@ -64,7 +65,7 @@ class FilterInstrumentedTest(
 
     private fun verifySsidFilter() {
         composeTestRule.onNodeWithContentDescription(FILTER).performClick()
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("test")
+        composeTestRule.onNodeWithTag(SSID_FILTER).performTextInput("test")
         closeSoftKeyboard()
         pauseShort()
         composeTestRule.onNodeWithText(CLOSE).performClick()
@@ -77,7 +78,7 @@ class FilterInstrumentedTest(
         composeTestRule.onNodeWithContentDescription(PAUSE).performClick()
         composeTestRule.onNodeWithContentDescription(PLAY).assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription(FILTER).performClick()
-        composeTestRule.onNode(hasSetTextAction()).performTextInput(UNMATCHED_SSID)
+        composeTestRule.onNodeWithTag(SSID_FILTER).performTextInput(UNMATCHED_SSID)
         closeSoftKeyboard()
         composeTestRule.onNodeWithText(APPLY).performClick()
         composeTestRule.waitForIdle()

@@ -17,8 +17,10 @@
  */
 package com.vrem.wifianalyzer.wifi.predicate
 
+import com.vrem.util.matchesMAC
 import com.vrem.wifianalyzer.settings.Settings
 import com.vrem.wifianalyzer.wifi.band.WiFiBand
+import com.vrem.wifianalyzer.wifi.model.MAC
 import com.vrem.wifianalyzer.wifi.model.Predicate
 import com.vrem.wifianalyzer.wifi.model.SSID
 import com.vrem.wifianalyzer.wifi.model.Security
@@ -40,6 +42,8 @@ fun Strength.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSignal.stre
 
 fun SSID.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.ssid.contains(this) }
 
+fun MAC.macPredicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiIdentifier.bssid.matchesMAC(this) }
+
 fun Security.predicate(): Predicate = { wiFiDetail -> wiFiDetail.wiFiSecurity.securities.contains(this) }
 
 private fun Set<SSID>.ssidPredicate(): Predicate =
@@ -47,6 +51,13 @@ private fun Set<SSID>.ssidPredicate(): Predicate =
         truePredicate
     } else {
         this.map { it.predicate() }.anyPredicate()
+    }
+
+private fun Set<MAC>.macPredicates(): Predicate =
+    if (this.isEmpty()) {
+        truePredicate
+    } else {
+        this.map { it.macPredicate() }.anyPredicate()
     }
 
 fun <T : Enum<T>> makePredicate(
@@ -66,6 +77,7 @@ private fun predicates(
 ): List<Predicate> =
     listOf(
         settings.findSSIDs().ssidPredicate(),
+        settings.findMACs().macPredicates(),
         makePredicate(WiFiBand.entries, wiFiBands) { wiFiBand -> wiFiBand.predicate() },
         makePredicate(Strength.entries, settings.findStrengths()) { strength -> strength.predicate() },
         makePredicate(Security.entries, settings.findSecurities()) { security -> security.predicate() },
