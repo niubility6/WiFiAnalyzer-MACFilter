@@ -28,8 +28,14 @@ import java.util.Date
 import java.util.Locale
 
 private const val TIME_STAMP_FORMAT = "yyyy/MM/dd-HH:mm:ss"
+private const val FILE_TIME_STAMP_FORMAT = "yyyy-MM-dd-HH-mm-ss"
 private const val FIELD_SEPARATOR = "|"
 private const val LINE_END = "\n"
+private const val JSON_INDENT = "  "
+private const val ILLEGAL_FILE_NAME_CHARACTERS = "/\\:*?\"<>|"
+private const val FILE_NAME_MAX_LENGTH = 100
+private const val REPLACEMENT_CHARACTER = '_'
+private const val SPACE = ' '
 
 class Export(
     private val exportIntent: ExportIntent = ExportIntent(),
@@ -55,19 +61,32 @@ class Export(
     fun export(
         context: Context,
         wiFiDetails: List<WiFiDetail>,
-    ): Intent = export(context, wiFiDetails, Date())
+        date: Date,
+    ): Intent = export(context, wiFiDetails, ExportFormat.CSV, "", date)
 
     fun export(
         context: Context,
         wiFiDetails: List<WiFiDetail>,
+        format: ExportFormat,
+        name: String,
         date: Date,
     ): Intent {
         val applicationContext: Context = context.applicationContext
         val timestamp = timestamp(date)
-        val title = title(applicationContext, timestamp)
-        val data = data(applicationContext, wiFiDetails, timestamp)
-        return exportIntent.intent(title, data)
+        val title = if (name.isBlank()) defaultName(applicationContext, date) else name
+        return exportIntent.intent(title, content(applicationContext, wiFiDetails, format, timestamp), format.mimeType)
     }
+
+    fun content(
+        context: Context,
+        wiFiDetails: List<WiFiDetail>,
+        format: ExportFormat,
+        timestamp: String,
+    ): String =
+        when (format) {
+            ExportFormat.CSV -> data(context, wiFiDetails, timestamp)
+            ExportFormat.JSON -> dataJson(context, wiFiDetails, timestamp)
+        }
 
     fun data(
         context: Context,
@@ -75,6 +94,15 @@ class Export(
         timestamp: String,
     ): String =
         header + wiFiDetails.joinToString(separator = String.EMPTY, transform = toExportString(context, timestamp))
+
+    fun dataJson(
+        context: Context,
+        wiFiDetails: List<WiFiDetail>,
+        timestamp: String,
+    ): String {
+        val entries = wiFiDetails.joinToString(separator = "," + LINE_END) { jsonEntry(context, it, timestamp) }
+        return "[" + LINE_END + entries + LINE_END + "]" + LINE_END
+    }
 
     fun title(
         context: Context,
@@ -84,7 +112,30 @@ class Export(
         return "$title-$timestamp"
     }
 
+    fun defaultName(
+        context: Context,
+        date: Date,
+    ): String = title(context, fileTimestamp(date))
+
+    fun fileName(
+        name: String,
+        format: ExportFormat,
+    ): String {
+        val sanitized = sanitize(name)
+        return if (sanitized.endsWith(format.extension, ignoreCase = true)) sanitized else sanitized + format.extension
+    }
+
+    fun sanitize(name: String): String =
+        name
+            .trim()
+            .take(FILE_NAME_MAX_LENGTH)
+            .map { if (it in ILLEGAL_FILE_NAME_CHARACTERS || it.isISOControl()) REPLACEMENT_CHARACTER else it }
+            .joinToString(String.EMPTY)
+            .trim('.', SPACE)
+
     fun timestamp(date: Date): String = SimpleDateFormat(TIME_STAMP_FORMAT, Locale.US).format(date)
+
+    fun fileTimestamp(date: Date): String = SimpleDateFormat(FILE_TIME_STAMP_FORMAT, Locale.US).format(date)
 
     private fun toExportString(
         context: Context,
@@ -111,4 +162,57 @@ class Export(
                 ).joinToString(FIELD_SEPARATOR, postfix = LINE_END)
             }
         }
+
+    private fun jsonEntry(
+        context: Context,
+        wiFiDetail: WiFiDetail,
+        timestamp: String,
+    ): String {
+        val fields =
+            with(wiFiDetail) {
+                val centerFrequency = wiFiSignal.centerFrequency.toString() + WifiInfo.FREQUENCY_UNITS
+                val width = wiFiSignal.wiFiWidth.frequencyWidth.toString() + WifiInfo.FREQUENCY_UNITS
+                listOf(
+                    "\"timeStamp\"" to jsonValue(timestamp),
+                    "\"ssid\"" to jsonValue(wiFiIdentifier.ssid),
+                    "\"bssid\"" to jsonValue(wiFiIdentifier.bssid),
+                    "\"strength\"" to jsonValue(wiFiSignal.levelDisplay()),
+                    "\"primaryChannel\"" to wiFiSignal.primaryWiFiChannel.channel.toString(),
+                    "\"primaryFrequency\"" to jsonValue(wiFiSignal.primaryFrequencyDisplay()),
+                    "\"centerChannel\"" to wiFiSignal.centerWiFiChannel.channel.toString(),
+                    "\"centerFrequency\"" to jsonValue(centerFrequency),
+                    "\"width\"" to jsonValue(width),
+                    "\"range\"" to jsonValue(wiFiSignal.frequencyRangeDisplay()),
+                    "\"distance\"" to jsonValue(wiFiSignal.distance),
+                    "\"802.11mc\"" to wiFiSignal.extra.is80211mc.toString(),
+                    "\"security\"" to jsonValue(wiFiSecurity.capabilities),
+                    "\"standard\"" to jsonValue(wiFiSignal.extra.wiFiStandardDisplay(context)),
+                    "\"fastRoaming\"" to jsonValue(wiFiSignal.extra.fastRoamingDisplay(context)),
+                )
+            }
+        val body = fields.joinToString(separator = "," + LINE_END) { JSON_INDENT + it.first + ": " + it.second }
+        return JSON_INDENT + "{" + LINE_END + body + LINE_END + JSON_INDENT + "}"
+    }
+
+    private fun jsonValue(value: String): String {
+        val escaped = StringBuilder()
+        value.forEach { character ->
+            when (character) {
+                '"' -> escaped.append("\\\"")
+                '\\' -> escaped.append("\\\\")
+                '\n' -> escaped.append("\\n")
+                '\r' -> escaped.append("\\r")
+                '\t' -> escaped.append("\\t")
+                else ->
+                    if (character.isISOControl()) {
+                        escaped.append(unicodeEscape(character))
+                    } else {
+                        escaped.append(character)
+                    }
+            }
+        }
+        return "\"" + escaped + "\""
+    }
+
+    private fun unicodeEscape(character: Char): String = "\\u%04x".format(character.code)
 }

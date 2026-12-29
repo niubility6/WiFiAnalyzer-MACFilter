@@ -31,6 +31,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.vrem.annotation.OpenClass
+import com.vrem.wifianalyzer.export.ExportDialog
 import com.vrem.wifianalyzer.navigation.AppFrame
 import com.vrem.wifianalyzer.navigation.NavigationMenu
 import com.vrem.wifianalyzer.navigation.OptionAction
@@ -143,9 +144,14 @@ class MainActivity : AppCompatActivity() {
     private fun Dialogs() {
         val filter = MainContext.INSTANCE.filter
         val filterVisible by filter.visible().collectAsStateWithLifecycle()
+        val exportRequest = MainContext.INSTANCE.exportRequest
+        val exportVisible by exportRequest.visible().collectAsStateWithLifecycle()
         val permissionDialogVisible by permissionRequest.visible().collectAsStateWithLifecycle()
         if (filterVisible) {
             FilterDialog(filter.filtersAdapter(), filter::reset, filter::close, filter::apply, filter::dismiss)
+        }
+        if (exportVisible) {
+            ExportDialog(exportRequest, exportRequest::dismiss)
         }
         if (permissionDialogVisible) {
             PermissionDialog(permissionRequest::confirm, permissionRequest::cancel, permissionRequest::dismiss)

@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import com.vrem.wifianalyzer.MainContext
 import com.vrem.wifianalyzer.R
 import com.vrem.wifianalyzer.about.AboutRoute
-import com.vrem.wifianalyzer.export.Export
 import com.vrem.wifianalyzer.settings.SettingsRoute
 import com.vrem.wifianalyzer.vendor.VendorRoute
 import com.vrem.wifianalyzer.wifi.accesspoint.AccessPointsRoute
@@ -48,7 +47,7 @@ val NAVIGATION_GROUPS =
         listOf(NavigationMenu.SETTINGS, NavigationMenu.ABOUT),
     )
 
-private val exportAction = ExportAction(Export())
+private val exportAction = ExportAction()
 
 enum class NavigationMenu(
     @get:DrawableRes @param:DrawableRes val icon: Int,

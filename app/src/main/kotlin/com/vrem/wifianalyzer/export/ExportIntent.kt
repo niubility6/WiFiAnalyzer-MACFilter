@@ -21,15 +21,18 @@ import android.content.ClipDescription
 import android.content.Intent
 import com.vrem.annotation.OpenClass
 
+private const val MIME_TYPE_TEXT = ClipDescription.MIMETYPE_TEXT_PLAIN
+
 @OpenClass
 class ExportIntent {
     fun intent(
         title: String,
         data: String,
+        mimeType: String = MIME_TYPE_TEXT,
     ): Intent {
         val intentSend = intentSend()
         intentSend.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        intentSend.type = ClipDescription.MIMETYPE_TEXT_PLAIN
+        intentSend.type = mimeType
         intentSend.putExtra(Intent.EXTRA_TITLE, title)
         intentSend.putExtra(Intent.EXTRA_SUBJECT, title)
         intentSend.putExtra(Intent.EXTRA_TEXT, data)

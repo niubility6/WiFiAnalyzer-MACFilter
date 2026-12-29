@@ -127,14 +127,14 @@ class ChannelGraphRouteTest {
 
     @Config(sdk = [Build.VERSION_CODES.P])
     @Test
-    fun refreshDisabled() {
+    fun refreshOnAndroidP() {
         // Arrange
         showRoute()
         // Act
         composeTestRule.onRoot().performTouchInput { swipeDown() }
         // Assert
         composeTestRule.waitForIdle()
-        verify(scanner).update()
+        verify(scanner, times(2)).update()
     }
 
     private fun showRoute() {

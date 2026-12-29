@@ -69,6 +69,28 @@ class ExportIntentTest {
     }
 
     @Test
+    fun intentWithMimeType() {
+        // Arrange
+        val title = "title"
+        val data = "data"
+        doReturn(intentSend).whenever(fixture).intentSend()
+        doReturn(intentChooser).whenever(fixture).intentChooser(intentSend, title)
+        // Act
+        val actual = fixture.intent(title, data, "application/json")
+        // Assert
+        assertThat(actual).isEqualTo(intentChooser)
+
+        verify(intentSend).flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        verify(intentSend).type = "application/json"
+        verify(intentSend).putExtra(Intent.EXTRA_TITLE, title)
+        verify(intentSend).putExtra(Intent.EXTRA_SUBJECT, title)
+        verify(intentSend).putExtra(Intent.EXTRA_TEXT, data)
+
+        verify(fixture).intentSend()
+        verify(fixture).intentChooser(intentSend, title)
+    }
+
+    @Test
     fun intentSend() {
         // Act
         val actual = fixture.intentSend()

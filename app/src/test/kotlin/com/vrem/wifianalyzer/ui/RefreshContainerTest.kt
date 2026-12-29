@@ -67,14 +67,14 @@ class RefreshContainerTest {
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.P])
-    fun refreshContainerRefreshDisabledOnAndroidP() {
+    fun refreshContainerRefreshOnAndroidP() {
         // Arrange
         setContent()
         // Act
         composeTestRule.onNodeWithText(content).performTouchInput { swipeDown() }
         // Assert
         composeTestRule.waitForIdle()
-        assertThat(refreshCount).isZero
+        assertThat(refreshCount).isEqualTo(1)
     }
 
     private fun setContent() {

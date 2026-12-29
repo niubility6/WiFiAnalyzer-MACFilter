@@ -23,9 +23,16 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.vrem.util.buildMinVersionQ
+import kotlinx.coroutines.delay
+
+private const val MINIMUM_REFRESH_MILLIS = 500L
 
 @Composable
 fun RefreshContainer(
@@ -34,8 +41,25 @@ fun RefreshContainer(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val pullToRefreshState = rememberPullToRefreshState()
-    Box(modifier.pullToRefresh(false, pullToRefreshState, buildMinVersionQ(), onRefresh = onRefresh)) {
+    var isRefreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(isRefreshing) {
+        if (isRefreshing) {
+            delay(MINIMUM_REFRESH_MILLIS)
+            isRefreshing = false
+        }
+    }
+    Box(
+        modifier.pullToRefresh(
+            isRefreshing = isRefreshing,
+            state = pullToRefreshState,
+            enabled = true,
+            onRefresh = {
+                isRefreshing = true
+                onRefresh()
+            },
+        ),
+    ) {
         content()
-        PullToRefreshDefaults.Indicator(pullToRefreshState, false, Modifier.align(Alignment.TopCenter))
+        PullToRefreshDefaults.Indicator(pullToRefreshState, isRefreshing, Modifier.align(Alignment.TopCenter))
     }
 }

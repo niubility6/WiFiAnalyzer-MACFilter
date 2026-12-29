@@ -18,16 +18,15 @@
 package com.vrem.wifianalyzer.navigation
 
 import android.app.Activity
-import android.content.Intent
 import com.vrem.wifianalyzer.MainContext
 import com.vrem.wifianalyzer.R
-import com.vrem.wifianalyzer.export.Export
+import com.vrem.wifianalyzer.export.ExportRequest
 import com.vrem.wifianalyzer.ui.MessageRequest
 import com.vrem.wifianalyzer.wifi.model.WiFiDetail
 import com.vrem.wifianalyzer.wifi.scanner.ScannerService
 
 class ExportAction(
-    private val export: Export,
+    private val exportRequest: () -> ExportRequest = { MainContext.INSTANCE.exportRequest },
     private val scannerService: () -> ScannerService = MainContext.INSTANCE::scannerService,
     private val messageRequest: () -> MessageRequest = MainContext.INSTANCE::messageRequest,
 ) {
@@ -37,17 +36,6 @@ class ExportAction(
             messageRequest().show(activity.getString(R.string.no_data))
             return
         }
-        val intent: Intent = export.export(activity, wiFiDetails)
-        if (!exportAvailable(activity, intent)) {
-            messageRequest().show(activity.getString(R.string.export_not_available))
-            return
-        }
-        runCatching { activity.startActivity(intent) }
-            .getOrElse { messageRequest().show(it) }
+        exportRequest().show(activity)
     }
-
-    private fun exportAvailable(
-        activity: Activity,
-        chooser: Intent,
-    ): Boolean = chooser.resolveActivity(activity.packageManager) != null
 }

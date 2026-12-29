@@ -36,7 +36,7 @@
 *   **Channel Graph:** Switch to the channel graph to see how access points are distributed across different Wi-Fi channels.
 *   **Time Graph:** Select an access point and switch to the time graph to monitor its signal strength over time.
 *   **Pause/Resume Scanning:** Use the pause and resume buttons to control the live scanning of Wi-Fi networks.
-*   **Export Access Point Details:** You can export the details of the scanned access points for offline analysis. This option is usually found in the application's menu.
+*   **Export Access Point Details:** You can export the details of the scanned access points for offline analysis. This option is usually found in the application's menu. The export dialog lets you set the file name, pick the CSV (pipe separated table) or the JSON format, and then either share the data with another application or save it as a file on the device.
 
 ## Filtering
 

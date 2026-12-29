@@ -127,14 +127,14 @@ class TimeGraphRouteTest {
 
     @Config(sdk = [Build.VERSION_CODES.P])
     @Test
-    fun refreshDisabled() {
+    fun refreshOnAndroidP() {
         // Arrange
         showRoute()
         // Act
         composeTestRule.onRoot().performTouchInput { swipeDown() }
         // Assert
         composeTestRule.waitForIdle()
-        verify(scannerService).update()
+        verify(scannerService, times(2)).update()
     }
 
     private fun showRoute() {

@@ -17,12 +17,10 @@
  */
 package com.vrem.wifianalyzer.navigation
 
-import android.content.ComponentName
-import android.content.Intent
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vrem.wifianalyzer.RobolectricUtil
-import com.vrem.wifianalyzer.export.Export
+import com.vrem.wifianalyzer.export.ExportRequest
 import com.vrem.wifianalyzer.ui.MessageRequest
 import com.vrem.wifianalyzer.wifi.model.WiFiConnection
 import com.vrem.wifianalyzer.wifi.model.WiFiData
@@ -34,9 +32,7 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.spy
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
@@ -46,17 +42,15 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.CINNAMON_BUN])
 class ExportActionTest {
     private val mainActivity = RobolectricUtil.INSTANCE.mainActivity
-    private val export: Export = mock()
-    private val intent: Intent = mock()
-    private val componentName: ComponentName = mock()
+    private val exportRequest: ExportRequest = mock()
     private val scanner: ScannerService = mock()
     private val messageRequest = MessageRequest()
 
-    private val fixture = ExportAction(export, { scanner }, { messageRequest })
+    private val fixture = ExportAction({ exportRequest }, { scanner }, { messageRequest })
 
     @After
     fun tearDown() {
-        verifyNoMoreInteractions(export, componentName, scanner)
+        verifyNoMoreInteractions(exportRequest, scanner)
     }
 
     @Test
@@ -64,15 +58,12 @@ class ExportActionTest {
         // Arrange
         val wiFiData = withWiFiData()
         doReturn(MutableStateFlow(wiFiData)).whenever(scanner).wiFiData()
-        doReturn(intent).whenever(export).export(mainActivity, wiFiData.wiFiDetails)
-        doReturn(componentName).whenever(intent).resolveActivity(mainActivity.packageManager)
         // Act
         fixture.activate(mainActivity)
         // Assert
         assertThat(messageRequest.message().value).isNull()
         verify(scanner).wiFiData()
-        verify(export).export(mainActivity, wiFiData.wiFiDetails)
-        verify(intent).resolveActivity(mainActivity.packageManager)
+        verify(exportRequest).show(mainActivity)
     }
 
     @Test
@@ -85,42 +76,6 @@ class ExportActionTest {
         // Assert
         assertThat(messageRequest.message().value).isEqualTo("No Data")
         verify(scanner).wiFiData()
-    }
-
-    @Test
-    fun activateWithNoExportAvailable() {
-        // Arrange
-        val wiFiData = withWiFiData()
-        doReturn(MutableStateFlow(wiFiData)).whenever(scanner).wiFiData()
-        doReturn(intent).whenever(export).export(mainActivity, wiFiData.wiFiDetails)
-        doReturn(null).whenever(intent).resolveActivity(mainActivity.packageManager)
-        // Act
-        fixture.activate(mainActivity)
-        // Assert
-        assertThat(messageRequest.message().value).isEqualTo("Export not available")
-        verify(scanner).wiFiData()
-        verify(export).export(mainActivity, wiFiData.wiFiDetails)
-        verify(intent).resolveActivity(mainActivity.packageManager)
-    }
-
-    @Test
-    fun activateThrowsException() {
-        // Arrange
-        val activity = spy(mainActivity)
-        val packageManager = activity.packageManager
-        val wiFiData = withWiFiData()
-        val expected = "error"
-        doReturn(MutableStateFlow(wiFiData)).whenever(scanner).wiFiData()
-        doReturn(intent).whenever(export).export(activity, wiFiData.wiFiDetails)
-        doReturn(componentName).whenever(intent).resolveActivity(packageManager)
-        doThrow(RuntimeException(expected)).whenever(activity).startActivity(intent)
-        // Act
-        fixture.activate(activity)
-        // Assert
-        assertThat(messageRequest.message().value).isEqualTo(expected)
-        verify(scanner).wiFiData()
-        verify(export).export(activity, wiFiData.wiFiDetails)
-        verify(intent).resolveActivity(activity.packageManager)
     }
 
     private fun withWiFiData(): WiFiData = WiFiData(listOf(WiFiDetail.EMPTY), WiFiConnection.EMPTY)

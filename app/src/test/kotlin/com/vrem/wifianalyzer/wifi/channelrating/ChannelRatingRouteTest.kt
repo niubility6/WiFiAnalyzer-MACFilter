@@ -129,14 +129,14 @@ class ChannelRatingRouteTest {
 
     @Config(sdk = [Build.VERSION_CODES.P])
     @Test
-    fun refreshDisabled() {
+    fun refreshOnAndroidP() {
         // Arrange
         showRoute()
         // Act
         composeTestRule.onNodeWithTag(CHANNEL_RATING_LIST).performTouchInput { swipeDown() }
         // Assert
         composeTestRule.waitForIdle()
-        verify(scanner).update()
+        verify(scanner, times(2)).update()
     }
 
     private fun showRoute() {

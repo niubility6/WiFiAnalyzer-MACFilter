@@ -54,7 +54,13 @@
     <string name="connection_view_title">"连接展示"</string>
     <string name="country_code_title">"国家/地区"</string>
     <string name="current_connection">"目前连接"</string>
+    <string name="export_format_csv">"CSV 表格"</string>
+    <string name="export_format_json">"JSON"</string>
+    <string name="export_name">"文件名称"</string>
     <string name="export_not_available">"无可用的导出"</string>
+    <string name="export_save">"保存到文件"</string>
+    <string name="export_share">"分享"</string>
+    <string name="export_title">"导出"</string>
     <string name="filter_apply">"应用"</string>
     <string name="filter_mac_title">"MAC 地址"</string>
     <string name="filter_close">"关闭"</string>

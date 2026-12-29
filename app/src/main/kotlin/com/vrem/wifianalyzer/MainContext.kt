@@ -21,6 +21,8 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
+import com.vrem.wifianalyzer.export.Export
+import com.vrem.wifianalyzer.export.ExportRequest
 import com.vrem.wifianalyzer.navigation.NavigationMenuController
 import com.vrem.wifianalyzer.navigation.OptionMenu
 import com.vrem.wifianalyzer.permission.PermissionService
@@ -51,6 +53,7 @@ enum class MainContext {
     lateinit var navigationMenuController: NavigationMenuController
     lateinit var filtersAdapter: FiltersAdapter
     lateinit var filter: Filter
+    lateinit var exportRequest: ExportRequest
     lateinit var coroutineScope: CoroutineScope
     lateinit var messageRequest: MessageRequest
     lateinit var optionMenu: OptionMenu
@@ -80,6 +83,7 @@ enum class MainContext {
         filtersAdapter = FiltersAdapter(settings, navigationMenuController::accessPointsSelected)
         optionMenu = OptionMenu()
         filter = Filter(filtersAdapter)
+        exportRequest = ExportRequest(Export(), { scannerService }, { messageRequest })
         messageRequest = MessageRequest()
     }
 }
